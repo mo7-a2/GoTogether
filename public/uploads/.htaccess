@@ -1,0 +1,27 @@
+# GoTogether — uploads guard
+# Path: public/uploads/.htaccess
+# Purpose: uploaded files may be IMAGES ONLY. No script may ever execute here,
+# whatever its extension. This file is the primary defence; the front-controller
+# .htaccess adds a second layer.
+
+# Kill all script handlers for this directory tree.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .cgi .pl .py .sh
+RemoveType .php .phtml .phar
+
+# Serve only plain files; disable directory listings.
+Options -Indexes -ExecCGI
+AddType text/plain .php .phtml .phar .cgi .pl
+
+# Only allow the image extensions we accept anyway.
+<FilesMatch "\.(?i:jpg|jpeg|png|webp)$">
+    Require all granted
+</FilesMatch>
+<FilesMatch "^(?!(.*\.(?i:jpg|jpeg|png|webp))$).*$">
+    Require all denied
+</FilesMatch>

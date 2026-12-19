@@ -1,0 +1,27 @@
+# GoTogether — FRONT CONTROLLER .htaccess (public/)
+# Path: public/.htaccess
+# Every request that is not a real file/directory is routed to index.php.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block any accidental PHP execution attempt inside /uploads (defence in depth;
+    # uploads/.htaccess is the primary guard).
+    RewriteCond %{REQUEST_URI} ^.*/uploads/.*\.(php|phar|phtml|cgi|pl)$ [NC]
+    RewriteRule ^ - [F,L]
+
+    # Serve existing files/directories as-is (assets, uploads, index.php itself).
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else goes to the front controller.
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # Graceful failure: without mod_rewrite only the landing route works.
+    # The README (Phase D) instructs how to enable mod_rewrite in XAMPP.
+</IfModule>

@@ -1,0 +1,48 @@
+# GoTogether — ROOT FALLBACK .htaccess
+# Path: .htaccess (project root)
+#
+# Used ONLY for the fallback deployment (project inside htdocs WITHOUT a virtual
+# host, e.g. http://localhost/GoTogether/). The recommended deployment points the
+# vhost DocumentRoot directly at public/ , where this file is irrelevant because
+# nothing outside public/ is reachable.
+#
+# Order of operations (P2 fix: assets are now served correctly):
+#   1. Sensitive folders/files are denied (403) BEFORE anything else.
+#   2. Real existing files/directories are served untouched.
+#   3. Public assets/uploads URLs (/GoTogether/assets/..., /GoTogether/uploads/...)
+#      are internally mapped into public/ so CSS/JS/images load in the fallback too.
+#   4. Everything else goes to the front controller public/index.php.
+#
+# Requires Apache AllowOverride All (XAMPP default) and mod_rewrite.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1) Sensitive directories (never served in any circumstance)
+    RewriteRule ^(app|config|database|routes|storage|tests|docs|tools)(/.*)?$ - [F,L]
+
+    # 2) Sensitive files anywhere (SQL, docs, logs, dotfiles, templates)
+    RewriteRule \.(sql|md|log|ini|sh)$ - [F,L]
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+    RewriteRule database\.example\.php$ - [F,L]
+
+    # 3a) Existing files/directories anywhere under the project root: serve as-is.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3b) Public asset URLs map into public/ (the fallback layout's /assets and
+    #     /uploads live under public/). The per-directory context restarts after
+    #     the rewrite; "public/assets/..." no longer matches this rule, so no loop.
+    RewriteRule ^(assets|uploads)/(.*)$ public/$1/$2 [L]
+
+    # 4) Front controller.
+    RewriteRule ^(.*)$ public/index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # mod_rewrite is required for the fallback layout (documented in README).
+    Require all granted
+</IfModule>

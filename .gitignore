@@ -1,0 +1,25 @@
+# GoTogether — ignored files
+# Secrets
+config/database.php
+
+# Uploaded user content (keep folders with .gitkeep)
+public/uploads/*
+!public/uploads/.htaccess
+!public/uploads/avatars/
+!public/uploads/vehicles/
+public/uploads/avatars/*
+public/uploads/vehicles/*
+!public/uploads/avatars/.gitkeep
+!public/uploads/vehicles/.gitkeep
+
+# Logs
+storage/logs/*
+!storage/logs/.gitkeep
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
